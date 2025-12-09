@@ -14,24 +14,16 @@ import performanceRoutes from "./routes/performanceroutes.js";
 import govReportRoutes from "./routes/govReportRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import aadhaarRoutes from "./routes/aadhaarRoutes.js";
-
-
-
-
-// Middleware
-import { authMiddleware } from "./middleware/auth.js";
+import aiRoutes from "./routes/aiRoutes.js";   // ⭐ ADD THIS
 
 dotenv.config();
 
-const app = express();
+const app = express();                  // ⭐ FIRST create app
 const PORT = process.env.PORT || 5000;
 
-// Connect DB
 connectDB();
 
-// Global middlewares
-
-
+// middlewares
 app.use(
   cors({
     origin: [
@@ -47,15 +39,11 @@ app.use(
   })
 );
 
-
 app.options("*", cors());
-
-
-
 app.use(express.json());
 app.use(morgan("dev"));
 
-// Mount routes
+// ⭐ NOW mount routes AFTER app is created
 app.use("/api/auth", authRoutes);
 app.use("/api/institutions", institutionRoutes);
 app.use("/api/teachers", teacherRoutes);
@@ -65,28 +53,13 @@ app.use("/api/performance", performanceRoutes);
 app.use("/api/govreports", govReportRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/aadhaar", aadhaarRoutes);
+app.use("/api/ai", aiRoutes);       // ⭐ Your AI engine route
 
-
-// Protected route example
-app.get("/api/protected", authMiddleware, (req, res) => {
-  res.json({
-    message: "Protected route accessed 😎",
-    user: req.user,
-  });
-});
-
-// Health route
+// health route
 app.get("/", (req, res) => {
-  res.send("Hey Muskan ❤️ Your backend is running perfectly 🚀");
+  res.send("Backend running perfectly 🎉");
 });
 
-// Basic error handler
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ message: err.message || "Server Error" });
-});
-
-// Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
