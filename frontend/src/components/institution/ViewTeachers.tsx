@@ -106,6 +106,87 @@ export default function ViewTeachers() {
       setTeachers(teachers.filter(t => t.id !== id));
     }
   };
+  
+  // EXPORT CSV FUNCTION
+const handleExportCSV = () => {
+  if (!teachers.length) {
+    alert("No teacher data to export!");
+    return;
+  }
+
+  const csvHeaders =
+    "Name,Employee ID,Email,Phone,Designation,Department,Qualification,Experience,APAR ID,Publications,Employment Type,Status\n";
+
+  const csvRows = teachers
+    .map((t) =>
+      [
+        t.name,
+        t.employeeId,
+        t.email,
+        t.phone,
+        t.designation,
+        t.department,
+        t.qualification,
+        t.experience,
+        t.aparId,
+        t.publications,
+        t.employmentType,
+        t.status,
+      ]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob([csvHeaders + csvRows], {
+    type: "text/csv;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", "teachers-data.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+// IMPORT CSV FUNCTION
+const handleImportCSV = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const text = event.target?.result as string;
+    const rows = text.split("\n").slice(1);
+
+    const newTeachers: Teacher[] = rows
+      .map((row) => row.split(","))
+      .filter((col) => col.length >= 12)
+      .map((col) => ({
+        id: crypto.randomUUID(),
+        name: col[0].replace(/"/g, ""),
+        employeeId: col[1].replace(/"/g, ""),
+        email: col[2].replace(/"/g, ""),
+        phone: col[3].replace(/"/g, ""),
+        designation: col[4].replace(/"/g, ""),
+        department: col[5].replace(/"/g, ""),
+        qualification: col[6].replace(/"/g, ""),
+        experience: parseInt(col[7]),
+        aparId: col[8].replace(/"/g, ""),
+        publications: parseInt(col[9]),
+        employmentType: col[10].replace(/"/g, ""),
+        status: col[11].replace(/"/g, "") as "Active" | "Inactive",
+      }));
+
+    setTeachers((prev) => [...prev, ...newTeachers]);
+    alert("Teachers imported successfully!");
+  };
+
+  reader.readAsText(file);
+};
+
 
   const filteredTeachers = teachers.filter(teacher => {
     const matchesSearch = teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -122,19 +203,42 @@ export default function ViewTeachers() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-6 h-6 text-indigo-600" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">View Teachers</h2>
-              <p className="text-gray-600">Manage and view all faculty members</p>
-            </div>
+          <div className="flex items-center justify-between w-full">
+          <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+      <GraduationCap className="w-6 h-6 text-indigo-600" />
+    </div>
+    <div>
+      <h2 className="text-2xl font-bold text-gray-900">View Teachers</h2>
+      <p className="text-gray-600">Manage and view all faculty members</p>
+    </div>
+
+
+  {/* Import & Export Buttons */}
+  <div className="flex gap-3">
+    {/* IMPORT BUTTON */}
+    <label className="cursor-pointer bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors text-sm flex items-center gap-2">
+      📤 Import CSV
+      <input
+        type="file"
+        accept=".csv"
+        onChange={handleImportCSV}
+        className="hidden"
+      />
+    </label>
+
+    {/* EXPORT BUTTON */}
+    <button
+      onClick={handleExportCSV}
+      className="cursor-pointer bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2 text-sm"
+    >
+      <Download className="w-4 h-4" />
+      Export CSV
+    </button>
+  </div>
+
+
           </div>
-          <button className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2">
-            <Download className="w-4 h-4" />
-            Export Data
-          </button>
+          
         </div>
 
         {/* Filters */}

@@ -11,14 +11,15 @@ export default function LandingPage({ onLoginClick }: LandingPageProps) {
       {/* Navigation */}
       <nav className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-           <img
-          src="/assets/logo.png"
-          alt="Government Logo"
-          className="w-24 h-24 rounded-full border-2 border-white shadow-md"
-         />
+          
 
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
+               <img
+          src="/assets/logo.png"
+          alt="Government Logo" 
+          className="w-24 h-24 rounded-full border-2 border-white shadow-md"
+         />
               <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-emerald-500 rounded-lg flex items-center justify-center">
                 <GraduationCap className="w-6 h-6 text-white" />
               </div>
@@ -43,6 +44,7 @@ export default function LandingPage({ onLoginClick }: LandingPageProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full mb-6">
+            
             <Shield className="w-4 h-4" />
             <span></span>
           </div>

@@ -236,6 +236,7 @@ export default function SchemeManagement() {
                   <td className="px-6 py-4 text-gray-700">{scheme.beneficiaries}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
+                      
                       <div className="flex-1 bg-gray-200 rounded-full h-2 max-w-[100px]">
                         <div 
                           className="bg-indigo-600 h-2 rounded-full" 

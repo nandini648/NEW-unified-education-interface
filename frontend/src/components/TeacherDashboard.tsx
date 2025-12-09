@@ -23,6 +23,7 @@ import {
   Legend, 
   ResponsiveContainer 
 } from 'recharts';
+import { useState } from 'react';
 
 interface TeacherDashboardProps {
   onNavigate: (page: Page) => void;
@@ -54,6 +55,7 @@ export default function TeacherDashboard({ onNavigate, onLogout }: TeacherDashbo
     { day: 'Tuesday', time: '2:00-3:00', subject: 'Machine Learning', class: 'CS-502', room: 'C-202' },
     { day: 'Wednesday', time: '9:00-10:00', subject: 'Data Structures', class: 'CS-301', room: 'A-201' },
   ];
+     
 
   const publications = [
     { 
@@ -75,6 +77,15 @@ export default function TeacherDashboard({ onNavigate, onLogout }: TeacherDashbo
       citations: 24 
     },
   ];
+  const [publicationList, setPublicationList] = useState(publications);
+  const [showModal, setShowModal] = useState(false);
+
+  const [newPub, setNewPub] = useState({
+    title: "",
+    journal: "",
+    year: "",
+    citations: ""
+  });
 
   const certifications = [
     { name: 'Advanced Teaching Methodology', provider: 'NPTEL', date: 'Mar 2024', status: 'Completed' },
@@ -222,6 +233,7 @@ export default function TeacherDashboard({ onNavigate, onLogout }: TeacherDashbo
               ))}
             </div>
           </div>
+          
 
           {/* Workload Analytics */}
           <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
@@ -268,12 +280,16 @@ export default function TeacherDashboard({ onNavigate, onLogout }: TeacherDashbo
                 <FileText className="w-5 h-5 text-emerald-600" />
                 Research Publications
               </h3>
-              <button className="text-indigo-600 hover:text-indigo-700">
-                Add New
-              </button>
+              <button 
+              onClick={() => setShowModal(true)}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors"
+                 >
+                      Add New
+                  </button>
+
             </div>
             <div className="space-y-3">
-              {publications.map((pub, idx) => (
+              {publicationList.map((pub, idx) => (
                 <div key={idx} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                   <div className="text-gray-900 mb-1">{pub.title}</div>
                   <div className="text-gray-600 mb-2">{pub.journal} • {pub.year}</div>
@@ -344,6 +360,90 @@ export default function TeacherDashboard({ onNavigate, onLogout }: TeacherDashbo
           </div>
         </div>
       </div>
+      {/* Student Engagement Stats here ... */}
+
+/* 👇 PASTE THE MODAL CODE HERE 👇 */
+{showModal && (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md space-y-4">
+      
+      <h3 className="text-lg font-semibold text-gray-900">Add Research Publication</h3>
+
+      {/* Title */}
+      <input
+        type="text"
+        placeholder="Publication Title"
+        className="w-full border border-gray-300 rounded-lg p-2"
+        value={newPub.title}
+        onChange={(e) => setNewPub({ ...newPub, title: e.target.value })}
+      />
+
+      {/* Journal */}
+      <input
+        type="text"
+        placeholder="Journal Name"
+        className="w-full border border-gray-300 rounded-lg p-2"
+        value={newPub.journal}
+        onChange={(e) => setNewPub({ ...newPub, journal: e.target.value })}
+      />
+
+      {/* Year */}
+      <input
+        type="number"
+        placeholder="Year"
+        className="w-full border border-gray-300 rounded-lg p-2"
+        value={newPub.year}
+        onChange={(e) => setNewPub({ ...newPub, year: e.target.value })}
+      />
+
+      {/* Citations */}
+      <input
+        type="number"
+        placeholder="Citations"
+        className="w-full border border-gray-300 rounded-lg p-2"
+        value={newPub.citations}
+        onChange={(e) => setNewPub({ ...newPub, citations: e.target.value })}
+      />
+
+      {/* Action buttons */}
+      <div className="flex justify-end gap-3 pt-2">
+        <button
+          onClick={() => setShowModal(false)}
+          className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+        >
+          Cancel
+        </button>
+
+        <button
+          onClick={() => {
+            if (!newPub.title || !newPub.journal || !newPub.year) {
+              alert("Please fill all fields");
+              return;
+            }
+            setPublicationList([
+              ...publicationList,
+              {
+                title: newPub.title,
+                journal: newPub.journal,
+                year: Number(newPub.year),
+                citations: Number(newPub.citations)
+              }
+            ]);
+            setNewPub({ title: "", journal: "", year: "", citations: "" });
+            setShowModal(false);
+          }}
+          className="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+        >
+          Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+/* END OF MODAL */
+
     </DashboardLayout>
   );
 }

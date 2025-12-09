@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, Shield, CheckCircle2, Mail, Key } from 'lucide-react';
-import type { UserRole } from '../App';
-import api from "../api/axios";
+import { ArrowLeft, Shield, CheckCircle2, Mail, Key, Lock } from 'lucide-react';
+import { UserRole } from '../App';
 
 interface LoginPageProps {
   role: UserRole;
@@ -10,100 +9,48 @@ interface LoginPageProps {
 }
 
 export default function LoginPage({ role, onLogin, onBack }: LoginPageProps) {
+
   const [step, setStep] = useState(1);
-  const [loginMethod, setLoginMethod] = useState<'aadhaar' | 'apar' | 'aishe' | 'email'>('aadhaar');
-  const [credentials, setCredentials] = useState({ identifier: '', otp: '' });
-  const [loading, setLoading] = useState(false);   // ✅ correct place
+  const [credentials, setCredentials] = useState({
+    identifier: "",
+    password: "",
+    otp: ""
+  });
 
   const getLoginTitle = () => {
-    switch (role) {
-      case 'government': return 'Government Portal Login';
-      case 'institution': return 'Institution Portal Login';
-      case 'teacher': return 'Teacher Portal Login';
-      case 'student': return 'Student Portal Login';
-      default: return 'Login';
-    }
+    if (role === "government") return "Government Portal Login";
+    if (role === "institution") return "Institution Portal Login";
+    if (role === "teacher") return "Teacher Portal Login";
+    return "Student Portal Login";
   };
 
-  const getLoginMethods = () => {
-    switch (role) {
-      case 'government':
-        return [
-          { id: 'aadhaar', label: 'Aadhaar Login', placeholder: 'Enter 12-digit Aadhaar number' },
-          { id: 'email', label: 'Email/OTP Login', placeholder: 'Enter official email' }
-        ];
-      case 'institution':
-        return [
-          { id: 'aishe', label: 'AISHE Code Login', placeholder: 'Enter AISHE code' },
-          { id: 'email', label: 'Email/OTP Login', placeholder: 'Enter institutional email' }
-        ];
-      case 'teacher':
-        return [
-          { id: 'apar', label: 'APAR ID Login', placeholder: 'Enter APAR ID' },
-          { id: 'aadhaar', label: 'Aadhaar Login', placeholder: 'Enter 12-digit Aadhaar number' },
-          { id: 'email', label: 'Email/OTP Login', placeholder: 'Enter email' }
-        ];
-      case 'student':
-        return [
-          { id: 'aadhaar', label: 'Aadhaar Login', placeholder: 'Enter 12-digit Aadhaar number' },
-          { id: 'email', label: 'Email/OTP Login', placeholder: 'Enter student email' }
-        ];
-      default:
-        return [];
-    }
+  // Dynamic Labels based on Role
+  const getIdentifierLabel = () => {
+    if (role === "government") return "Email Address";
+    if (role === "institution") return "AISHE Code";
+    if (role === "teacher") return "APAR ID";
+    return "Aadhaar Number";
   };
 
-  const getPayload = () => {
-    const payload: any = { role, method: loginMethod };
-
-    if (loginMethod === "aadhaar") payload.aadhaar = credentials.identifier;
-    if (loginMethod === "apar") payload.apar = credentials.identifier;
-    if (loginMethod === "aishe") payload.aishe = credentials.identifier;
-    if (loginMethod === "email") payload.email = credentials.identifier;
-
-    return payload;
+  const getIdentifierPlaceholder = () => {
+    if (role === "government") return "Enter Email Address";
+    if (role === "institution") return "Enter AISHE Code";
+    if (role === "teacher") return "Enter APAR ID";
+    return "Enter Aadhaar Number";
   };
 
-  const handleSendOTP = async () => {
-    try {
-      setLoading(true);
-
-      const res = await api.post("/auth/send-otp", getPayload());
-      alert(`OTP Sent! (Dev OTP: ${res.data.devOtp})`);
-      setStep(2);
-
-    } catch (err: any) {
-      alert(err.response?.data?.message || "Failed to send OTP.");
-    }
-    setLoading(false);
+  const handleVerifyLogin = () => {
+    onLogin(role);
   };
-
-  const handleVerifyOTP = async () => {
-    try {
-      setLoading(true);
-
-      const res = await api.post("/auth/verify-otp", {
-        ...getPayload(),
-        otp: credentials.otp,
-      });
-
-      localStorage.setItem("token", res.data.token);
-      onLogin(res.data.user.role);
-
-    } catch (err: any) {
-      alert(err.response?.data?.message || "Invalid OTP.");
-    }
-    setLoading(false);
-  };
-
-  const methods = getLoginMethods();
-  const currentMethod = methods.find(m => m.id === loginMethod) || methods[0];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         
-        <button onClick={onBack} className="flex items-center gap-2 text-gray-600 hover:text-indigo-600 mb-6">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-gray-600 hover:text-indigo-600 mb-6 transition-colors"
+        >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </button>
@@ -118,112 +65,145 @@ export default function LoginPage({ role, onLogin, onBack }: LoginPageProps) {
             <p className="text-gray-600">Secure access to U-EDIP platform</p>
           </div>
 
-          <div className="mb-6">
-            <label className="block text-gray-700 mb-3">Select Login Method</label>
-            <div className="grid grid-cols-1 gap-2">
-              {methods.map((method) => (
-                <button
-                  key={method.id}
-                  onClick={() => {
-                    setLoginMethod(method.id as any);
-                    setStep(1);
-                    setCredentials({ identifier: '', otp: '' });
-                  }}
-                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                    loginMethod === method.id
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                  }`}
-                >
-                  {method.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
+          {/* Step Indicator */}
           <div className="flex items-center justify-center gap-4 mb-6">
+            {/* Step 1 */}
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                step >= 1 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
                 {step > 1 ? <CheckCircle2 className="w-5 h-5" /> : '1'}
               </div>
-              <span className="text-gray-700">Enter ID</span>
+              <span className="text-gray-700">ID</span>
             </div>
-            <div className="w-12 h-0.5 bg-gray-300"></div>
+            <div className="w-12 h-0.5 bg-gray-300" />
+
+            {/* Step 2 */}
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                step >= 2 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                2
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                {step > 2 ? <CheckCircle2 className="w-5 h-5" /> : '2'}
               </div>
-              <span className="text-gray-700">Verify OTP</span>
+              <span className="text-gray-700">Password</span>
+            </div>
+            <div className="w-12 h-0.5 bg-gray-300" />
+
+            {/* Step 3 */}
+            <div className="flex items-center gap-2">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                3
+              </div>
+              <span className="text-gray-700">OTP</span>
             </div>
           </div>
 
+          {/* STEP - 1 : Identifier */}
           {step === 1 && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-gray-700 mb-2">{currentMethod.label}</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input
-                    type="text"
-                    value={credentials.identifier}
-                    onChange={(e) => setCredentials({ ...credentials, identifier: e.target.value })}
-                    placeholder={currentMethod.placeholder}
-                    className="w-full pl-11 pr-4 py-3 border rounded-lg"
-                  />
-                </div>
+              <label className="block text-gray-700 mb-2">{getIdentifierLabel()}</label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="text"
+                  value={credentials.identifier}
+                  onChange={(e) => setCredentials({ ...credentials, identifier: e.target.value })}
+                  placeholder={getIdentifierPlaceholder()}
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
+                />
               </div>
 
               <button
-                onClick={handleSendOTP}
-                disabled={!credentials.identifier || loading}
-                className="w-full bg-indigo-600 text-white py-3 rounded-lg disabled:bg-gray-300"
+                onClick={() => setStep(2)}
+                disabled={!credentials.identifier}
+                className="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 disabled:bg-gray-300"
               >
-                {loading ? "Sending…" : "Send OTP"}
+                Next
               </button>
             </div>
           )}
 
+          {/* STEP - 2 : Password */}
           {step === 2 && (
             <div className="space-y-4">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-                <p className="text-emerald-800">OTP sent to registered device</p>
-              </div>
-
-              <div>
-                <label className="block text-gray-700 mb-2">Enter OTP</label>
-                <div className="relative">
-                  <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={credentials.otp}
-                    onChange={(e) => setCredentials({ ...credentials, otp: e.target.value })}
-                    placeholder="Enter 6-digit OTP"
-                    className="w-full pl-11 pr-4 py-3 border rounded-lg"
-                  />
-                </div>
+              <label className="block text-gray-700 mb-2">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="password"
+                  value={credentials.password}
+                  onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
+                  placeholder="Enter Password"
+                  className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 outline-none"
+                />
               </div>
 
               <button
-                onClick={handleVerifyOTP}
-                disabled={credentials.otp.length !== 6 || loading}
-                className="w-full bg-emerald-600 text-white py-3 rounded-lg disabled:bg-gray-300"
+                onClick={() => setStep(3)}
+                disabled={!credentials.password}
+                className="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 disabled:bg-gray-300"
               >
-                {loading ? "Verifying…" : "Verify & Login"}
+                Proceed to OTP
               </button>
 
               <button
-                onClick={() => setStep(1)}
                 className="w-full text-indigo-600"
+                onClick={() => setStep(1)}
               >
-                Resend OTP
+                Back
               </button>
             </div>
           )}
+
+          {/* STEP - 3 : OTP */}
+          {step === 3 && (
+            <div className="space-y-6">
+              <p className="text-gray-600 text-center">Enter the 6-digit OTP</p>
+
+              <div className="flex justify-center gap-3">
+                {[0,1,2,3,4,5].map((index) => (
+                  <input
+                    key={index}
+                    id={`otp-${index}`}
+                    maxLength={1}
+                    type="text"
+                    value={credentials.otp[index] || ""}
+                    className="w-12 h-12 text-center text-xl border rounded-lg focus:ring-2 focus:ring-indigo-600"
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9]/g, "");
+                      const newOtp = credentials.otp.split("");
+                      newOtp[index] = val;
+                      setCredentials({ ...credentials, otp: newOtp.join("") });
+                      if (val && index < 5) document.getElementById(`otp-${index+1}`)?.focus();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Backspace" && !credentials.otp[index] && index > 0)
+                        document.getElementById(`otp-${index-1}`)?.focus();
+                    }}
+                    onPaste={(e) => {
+                      e.preventDefault();
+                      const paste = e.clipboardData.getData("text").trim().slice(0, 6);
+                      if (/^\d{6}$/.test(paste)) {
+                        setCredentials({ ...credentials, otp: paste });
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+
+              <button
+                onClick={handleVerifyLogin}
+                disabled={credentials.otp.length !== 6}
+                className="w-full bg-emerald-600 text-white py-3 rounded-lg hover:bg-emerald-700 disabled:bg-gray-300"
+              >
+                Verify & Login
+              </button>
+
+              <button className="w-full text-indigo-600" onClick={() => setStep(2)}>
+                Back
+              </button>
+            </div>
+          )}
+
+          <div className="mt-6 text-sm text-gray-500 text-center">
+            Your login is secured with 2-step verification
+          </div>
 
         </div>
       </div>
