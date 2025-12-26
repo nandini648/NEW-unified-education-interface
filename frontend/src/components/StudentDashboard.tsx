@@ -386,9 +386,10 @@ export default function StudentDashboard({ onNavigate, onLogout }: StudentDashbo
               <div className="p-4 bg-indigo-50 rounded-lg border border-indigo-200">
                 <div className="text-indigo-900 mb-1">PM Scholarship Eligible</div>
                 <div className="text-indigo-700 mb-2">Apply by Mar 15, 2024</div>
-                <button className="text-indigo-600 hover:text-indigo-700">
-                  Apply Now →
-                </button>
+                <button
+  onClick={() => window.open("https://scholarships.gov.in/", "_blank")}
+  className="px-4 py-2 bg-blue-600 text-white rounded-lg"
+></button>
               </div>
             </div>
           </div>

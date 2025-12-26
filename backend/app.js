@@ -7,7 +7,7 @@ import connectDB from "./config/db.js";
 // route imports (correct paths)
 import aadhaarRoutes from "./routes/aadhaarRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
-import authRoutes from "./routes/authroutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import classRoutes from "./routes/classRoutes.js";
 import govReportRoutes from "./routes/govReportRoutes.js";
 import institutionRoutes from "./routes/institutionRoutes.js";
@@ -55,3 +55,4 @@ app.get("/", (req, res) => res.json({ ok: true }));
 app.use(errorHandler);
 
 export default app;
+

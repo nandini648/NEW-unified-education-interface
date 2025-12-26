@@ -1,62 +1,78 @@
 import express from "express";
-import dotenv from "dotenv";
-import OpenAI from "openai";
+import Student from "../models/student.js";
+import User from "../models/user.js";
+import StudentPerformance from "../models/Performance.js";
 
-dotenv.config();
 const router = express.Router();
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Extract name from message (e.g., "future plan of Aman Sharma")
+function extractName(msg) {
+  const words = msg.split(" ");
+  const index = words.indexOf("of");
 
-// temporary mock DB
-const userDB = {
-  user123: {
-    name: "Nandini",
-    semester: 4,
-    attendance: {
-      OS: 85,
-      OOP: 92,
-      Automata: 88,
-    },
-  },
-};
+  if (index !== -1 && words[index + 1]) {
+    return words.slice(index + 1).join(" ").trim();
+  }
+  return null;
+}
 
-// POST /api/ai/chat
+// AI ROUTE (NAME BASED)
 router.post("/chat", async (req, res) => {
   try {
-    const { user_id, message } = req.body;
-    const user = userDB[user_id] || {};
+    const { message } = req.body;
+    const msg = message.toLowerCase();
 
-    // 1️⃣ Rule-based attendance check
-    if (message.toLowerCase().includes("attendance")) {
-      for (let subject in user.attendance) {
-        if (message.toLowerCase().includes(subject.toLowerCase())) {
-          return res.json({
-            reply: `Your ${subject} attendance is ${user.attendance[subject]}%.`,
-          });
-        }
-      }
-      return res.json({ reply: "Attendance data not found!" });
+    // 1️⃣ GREETINGS
+    if (["hi", "hello", "hey", "hii"].includes(msg.trim())) {
+      return res.json({
+        reply: `Hii, this is ASTRA AI 🤖. How can I help you?`
+      });
     }
 
-    // 2️⃣ AI (OpenAI) Fallback
-    const prompt = `You are UEI AI assistant. User data: ${JSON.stringify(
-      user
-    )}. User question: ${message}`;
+    // 2️⃣ Extract student name from message
+    const extractedName = extractName(message);
 
-    const response = await client.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        { role: "system", content: "You are a helpful education AI assistant." },
-        { role: "user", content: prompt },
-      ],
+    if (extractedName) {
+      console.log("Extracted Name →", extractedName);
+
+      // Find user by name
+      const user = await User.findOne({
+        name: { $regex: extractedName, $options: "i" }
+      });
+
+      if (!user) {
+        return res.json({ reply: `No student found named "${extractedName}".` });
+      }
+
+      const student = await Student.findOne({ userId: user._id });
+
+      if (!student) {
+        return res.json({ reply: `No student profile found for "${extractedName}".` });
+      }
+
+      // Handle "future plan"
+      if (msg.includes("future")) {
+        return res.json({
+          reply: `Based on ${user.name}'s current performance (${student.performanceScore} score), a suitable future plan could be:
+
+🌟 **Recommended Path:** Continue developing strong academic habits.
+📘 **Focus Area:** ${student.riskLevel === "low" ? "Advanced subjects" : "Foundation strengthening"}
+🎯 **Goal:** Improve consistency & career readiness.
+
+Want detailed guidance for ${user.name}?`
+        });
+      }
+    }
+
+    // 3️⃣ GENERAL FALLBACK
+    return res.json({
+      reply: `I got your message: "${message}".  
+Ask me about *future plan of <name>*, attendance, marks, behaviour, or risk level.`
     });
 
-    return res.json({ reply: response.choices[0].message.content });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ reply: "AI Engine Error" });
+    return res.json({ reply: "Offline AI Error." });
   }
 });
 

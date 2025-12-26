@@ -8,7 +8,7 @@ import Student from "./models/student.js";
 import Teacher from "./models/teacher.js";
 import Institution from "./models/institution.js";
 import ClassModel from "./models/class.js";
-import StudentPerformance from "./models/performance.js";
+import StudentPerformance from "../models/performance.js";
 import GovReport from "./models/govreport.js";
 
 dotenv.config();
